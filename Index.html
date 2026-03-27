@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Algoritmo del Poder - Renaissance Miku</title>
+    <!-- Fuentes: Cinzel (Clásica/Libro), Lora (Lectura), Fira Code (Código) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Fira+Code:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Paleta Renacimiento Oscuro */
+            --bg-color: #1a1415; /* Tinta muy oscura */
+            --panel-bg: #2a2022; /* Pergamino oscuro */
+            --gold: #d4af37; /* Oro clásico */
+            --crimson: #8b0000; /* Rojo terciopelo */
+            --cream: #f4ece2; /* Texto pergamino */
+            
+            /* Referencia Miku: Acentos Tecnológicos */
+            --miku-teal: #39C5BB; /* Color de Hatsune Miku para la interfaz tech */
+            
+            /* Vocales */
+            --speaker-wilhelm: #39C5BB; /* Track 01: Miku Teal */
+            --speaker-c1: #d4af37;      /* Track 02: Oro */
+            --speaker-c2: #8b0000;      /* Track 03: Carmesí */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #2a2022 0%, #1a1415 100%);
+            color: var(--cream);
+            font-family: 'Lora', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        /* Contenedor Fijo 1280x720 */
+        .slide-container {
+            width: 1280px;
+            max-width: 95vw;
+            height: 720px;
+            max-height: 90vh;
+            background-color: rgba(30, 22, 24, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 4px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(212, 175, 55, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Líneas de adorno clásico (estilo libro antiguo) */
+        .slide-container::before {
+            content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.3); pointer-events: none; z-index: 0;
+        }
+
+        header {
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(20, 14, 15, 0.9);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .speaker-badge {
+            font-family: 'Fira Code', monospace; /* Fusión libro/tech */
+            font-size: 14px;
+            padding: 6px 15px;
+            border-radius: 2px; 
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--gold);
+            transition: 0.3s;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls { display: flex; align-items: center; gap: 10px; z-index: 10; }
+
+        .controls button {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 15px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: 'Cinzel', serif;
+        }
+
+        .controls button:hover {
+            background-color: var(--gold);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .btn-fullscreen { border-color: var(--miku-teal) !important; color: var(--miku-teal) !important; }
+        .btn-fullscreen:hover { background-color: var(--miku-teal) !important; color: var(--bg-color) !important; box-shadow: 0 0 15px var(--miku-teal) !important; }
+
+        .slide {
+            display: none;
+            flex: 1;
+            padding: 30px 60px;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in-out;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2, h3 { font-family: 'Cinzel', serif; font-weight: 700; text-transform: uppercase; }
+        h1 { font-size: 3rem; text-align: center; margin-bottom: 10px; color: var(--gold); letter-spacing: 2px; text-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+        h2 { font-size: 2.2rem; margin-bottom: 20px; border-bottom: 1px solid var(--gold); padding-bottom: 10px; color: var(--gold); display: flex; align-items: center; gap: 15px; }
+        h2 i { color: var(--crimson); }
+        
+        p, li { font-size: 1.15rem; line-height: 1.6; margin-bottom: 15px; }
+        ul { margin-left: 30px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; flex-grow: 1;}
+        .card { background-color: rgba(20, 14, 15, 0.7); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 2px; padding: 25px; border-top: 3px solid var(--gold); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        /* Botones Interfaz - Aquí entra la referencia Miku (Tech) */
+        .btn-tech {
+            background-color: rgba(57, 197, 187, 0.05); border: 1px solid var(--miku-teal); color: var(--miku-teal);
+            padding: 10px 20px; font-family: 'Fira Code', monospace; cursor: pointer; border-radius: 2px;
+            transition: 0.3s; display: inline-block; font-weight: 600; text-align: center; letter-spacing: 1px;
+        }
+        .btn-tech:hover { background-color: var(--miku-teal); color: #000; box-shadow: 0 0 15px rgba(57, 197, 187, 0.4); }
+
+        /* Pantalla de Inicio (Slide 0) */
+        #boot-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #100b0c; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        
+        /* Interactividad Slide 2: Decryptor */
+        .term-desc { padding: 15px; background: rgba(57, 197, 187, 0.05); border-radius: 2px; margin-top: 15px; font-family: 'Fira Code', monospace; min-height: 100px; display: flex; align-items: center; border-left: 3px solid var(--miku-teal); color: var(--miku-teal);}
+
+        /* Interactividad Slide 3: Toggle Switch Clásico */
+        .switch-container { display: flex; align-items: center; gap: 15px; margin: 20px 0; background: rgba(0,0,0,0.4); padding: 15px; justify-content: center; border: 1px solid rgba(212,175,55,0.2); }
+        .switch { position: relative; display: inline-block; width: 60px; height: 30px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-tg { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--crimson); transition: .4s; }
+        .slider-tg:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 4px; background-color: var(--cream); transition: .4s; }
+        input:checked + .slider-tg { background-color: var(--gold); }
+        input:checked + .slider-tg:before { transform: translateX(30px); }
+
+        /* Interactividad Slide 4: Scanner */
+        .progress-container { width: 100%; background: #000; border: 1px solid var(--miku-teal); height: 20px; overflow: hidden; margin: 15px 0; }
+        .progress-bar { width: 0%; height: 100%; background: var(--miku-teal); transition: width 0.5s; }
+        #scan-alert { display: none; color: var(--crimson); font-weight: bold; margin-top: 10px; font-family: 'Fira Code', monospace; }
+
+        /* Interactividad Slide 5: Range Slider */
+        .range-container { margin: 30px 0; text-align: center; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; background: var(--gold); cursor: pointer; border: 2px solid var(--cream); transform: rotate(45deg); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: rgba(212,175,55,0.3); }
+
+        /* Interactividad Slide 6: Metros de Poder */
+        .meter-box { margin-bottom: 15px; }
+        .meter-bg { width: 100%; background: rgba(0,0,0,0.6); height: 15px; overflow: hidden; border: 1px solid rgba(212,175,55,0.3); }
+        .meter-fill { height: 100%; width: 50%; transition: width 1s ease-in-out, background-color 1s; }
+        .btn-decision { background: rgba(20,14,15,0.8); border: 1px solid var(--gold); color: var(--gold); padding: 12px 24px; margin: 10px; cursor: pointer; transition: 0.3s; font-family: 'Cinzel', serif; font-weight: bold; letter-spacing: 1px; }
+        .btn-decision:hover { background-color: var(--gold); color: #000; }
+
+        /* Interactividad Slide 7: Terminal */
+        .terminal { background: #050d0c; color: var(--miku-teal); font-family: 'Fira Code', monospace; padding: 20px; border: 1px solid var(--miku-teal); min-height: 180px; margin-top: 20px; font-size: 0.95rem; text-align: left; box-shadow: inset 0 0 10px rgba(57, 197, 187, 0.1); }
+
+        /* Interactividad Slide 8: Simulador Final */
+        .simulador-container { background: rgba(0,0,0,0.4); border: 1px solid var(--gold); padding: 30px; text-align: center; }
+        .loader { border: 2px solid rgba(57, 197, 187, 0.2); border-top: 2px solid var(--miku-teal); width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .btn-sim { flex: 1; padding: 15px; font-size: 1rem; cursor: pointer; transition: 0.3s; background: rgba(20, 14, 15, 0.9); color: var(--cream); border: 1px solid var(--gold); font-family: 'Lora', serif; margin: 5px;}
+        .btn-sim:hover { background: var(--gold); color: #000; }
+
+        /* Equalizador Vocaloid Minimalista (Miku Vibe) */
+        .equalizer { display: flex; justify-content: center; gap: 4px; margin-top: 15px; height: 30px; align-items: flex-end; }
+        .bar { width: 4px; background-color: var(--miku-teal); animation: bounce 1.2s ease infinite alternate; opacity: 0.8; }
+        .bar:nth-child(2) { animation-delay: 0.2s; height: 60%; background-color: var(--miku-teal); }
+        .bar:nth-child(3) { animation-delay: 0.4s; height: 100%; background-color: var(--gold); }
+        .bar:nth-child(4) { animation-delay: 0.1s; height: 40%; background-color: var(--miku-teal); }
+        .bar:nth-child(5) { animation-delay: 0.5s; height: 80%; background-color: var(--crimson); }
+        @keyframes bounce { 0% { height: 20%; } 100% { height: 100%; } }
+        
+        .miku-highlight { color: var(--miku-teal); font-family: 'Fira Code', monospace; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container" id="main-container">
+        
+        <!-- PANTALLA DE ARRANQUE -->
+        <div id="boot-screen">
+            <h1 style="color: var(--gold); margin-bottom: 10px; font-size: 4rem;">EL PRÍNCIPE</h1>
+            <p style="color: var(--miku-teal); font-family: 'Fira Code', monospace; margin-bottom: 40px; letter-spacing: 2px;">[ INICIALIZANDO MANUSCRITO V 3.9 ]</p>
+            <button class="btn-tech" style="padding: 15px 30px; font-size: 1.2rem;" onclick="startPresentation()"><i class="fa-solid fa-power-off"></i> EJECUTAR LECTURA</button>
+        </div>
+
+        <!-- HEADER CON CONTROLES Y FULLSCREEN -->
+        <header>
+            <div id="current-speaker" class="speaker-badge">
+                <i class="fa-solid fa-feather-pointed"></i> <span id="speaker-name">Autor...</span>
+            </div>
+            <div class="controls">
+                <span style="margin-right: 15px; font-family: 'Fira Code', monospace; color: var(--miku-teal);" id="slide-counter">00:01 / 00:08</span>
+                <button onclick="prevSlide()" title="Página Anterior"><i class="fa-solid fa-caret-left"></i></button>
+                <button onclick="nextSlide()" title="Página Siguiente"><i class="fa-solid fa-caret-right"></i></button>
+                <button class="btn-fullscreen" onclick="toggleFullScreen()" title="Pantalla Completa"><i class="fa-solid fa-expand"></i></button>
+            </div>
+        </header>
+
+        <!-- SLIDE 1: TÍTULO -->
+        <div class="slide active" data-speaker="Track 01: Wilhelm">
+            <p style="text-align: center; color: var(--miku-teal); font-family: 'Fira Code', monospace; letter-spacing: 3px;">[ VERSIÓN 3.9 ]</p>
+            <h1 style="font-size: 3.5rem; margin-top: 10px;">EL ALGORITMO DEL PODER</h1>
+            <p style="text-align: center; font-size: 1.3rem; color: var(--gold); font-style: italic;">Análisis estructural y ético de "El Príncipe" de Maquiavelo.</p>
+            
+            <div class="equalizer">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: auto; margin-bottom: auto; background: rgba(0,0,0,0.5); padding: 30px; border: 1px solid var(--gold);">
+                <p style="margin-bottom: 15px; font-size: 1.2rem; font-family: 'Cinzel', serif; color: var(--gold);">Cátedra de Ética | <strong>Equipo II</strong></p>
+                <p style="color: var(--cream); margin-bottom: 15px; font-style: italic;">Analistas e Ingenieros del Estado:</p>
+                <p style="font-family: 'Fira Code', monospace; font-size: 0.95rem; line-height: 1.8;">
+                    <span style="color: var(--miku-teal);">> Track 01:</span> Edwin Osorio (Wilhelm) <span style="color: gray;">// Ing. Sistemas</span><br>
+                    <span style="color: var(--gold);">> Track 02:</span> Barbosa Martínez Dirzeu <span style="color: gray;">// Ing. Sistemas</span><br>
+                    <span style="color: var(--crimson);">> Track 03:</span> Serralde Enrique Emanuel <span style="color: gray;">// Ing. Sistemas</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: INTRO (Interactiva Decrypt) - ENRIQUE -->
+        <div class="slide" data-speaker="Track 03: Enrique">
+            <h2><i class="fa-solid fa-book-open"></i> Módulo de Análisis Conceptual</h2>
+            <div class="grid-2">
+                <div>
+                    <p>Como ingenieros de sistemas, analizamos el Estado que describe Maquiavelo no como un ente moral abstracto, sino como un <strong>sistema complejo y operativo</strong>.</p>
+                    <p>A los ciudadanos no les preocupa la complejidad interna (código fuente); su prioridad es que la estructura (paz, economía) se mantenga estable.</p>
+                    <p>Maquiavelo funge como un <strong>auditor imparcial</strong>: documenta la naturaleza humana sin filtros.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--gold); margin-bottom: 15px;">Diccionario Analítico:</h3>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                        <button class="btn-tech" onclick="decryptText('La Imagen Pública (Frontend): La proyección de valores y bondad que el gobernante necesita mostrar para generar gobernabilidad.')">Analizar Imagen</button>
+                        <button class="btn-tech" onclick="decryptText('La Operatividad (Backend): Decisiones pragmáticas, carentes de ética tradicional, necesarias para conservar el Estado.')">Analizar Operatividad</button>
+                        <button class="btn-tech" onclick="decryptText('El Odio Público (Falla Crítica): Puedes ser temido, jamás odiado. El odio generalizado garantiza el colapso del gobierno.')">Analizar El Odio</button>
+                    </div>
+                    <div id="decrypt-box" class="term-desc" style="display: block;">
+                        [ Esperando entrada de datos... Seleccione un concepto ]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: HISTORIA (Interactiva Toggle) - ENRIQUE -->
+        <div class="slide" data-speaker="Track 03: Enrique">
+            <h2><i class="fa-solid fa-chess-rook"></i> Gestión de Bases del Estado</h2>
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: var(--gold); margin-bottom: 15px;">El Principio de Sustitución</h3>
+                    <p>Maquiavelo advierte que al adquirir un territorio nuevo, el gobernante debe desmantelar el linaje anterior para prevenir insurgencias.</p>
+                    <p><span class="miku-highlight">> Regla Técnica:</span> No se pueden mezclar datos de sistemas rivales, pues provoca fallos de lealtad.</p>
+                    
+                    <div class="switch-container">
+                        <span style="font-family: 'Cinzel', serif; color: var(--cream);">Régimen Anterior</span>
+                        <label class="switch">
+                            <input type="checkbox" id="regimeToggle" onchange="toggleRegime()">
+                            <span class="slider-tg"></span>
+                        </label>
+                        <span style="font-family: 'Cinzel', serif; color: var(--gold);">Nuevo Régimen</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--gold);"><i class="fa-solid fa-scroll"></i> Monitor de Estabilidad:</h3>
+                    <div id="regime-status" style="margin-top: 20px; font-family: 'Lora', serif;">
+                        <p style="color: var(--crimson); font-size: 1.1rem;"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Advertencia:</strong> Manteniendo dependencias del gobierno anterior. Riesgo altísimo de división social y sublevación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: ÉTICA DE LA GUERRA (Interactiva Scanner) - WILHELM -->
+        <div class="slide" data-speaker="Track 01: Wilhelm">
+            <h2><i class="fa-solid fa-shield-virus"></i> Evaluación de Seguridad Nacional</h2>
+            <p>Maquiavelo establece un pilar fundamental en la ingeniería política: <strong>El Estado es el único responsable de su defensa militar (Cap. XII).</strong></p>
+            
+            <div class="card" style="margin-top: 15px; text-align: center; border-top-color: var(--miku-teal);">
+                <h3 style="color: var(--gold); margin-bottom: 15px;">Auditoría de Riesgo Militar (México)</h3>
+                <button class="btn-tech" id="btn-scan" onclick="runSecurityScan()">> Evaluar_Fuerzas_Armadas()</button>
+                
+                <div class="progress-container">
+                    <div id="scan-bar" class="progress-bar"></div>
+                </div>
+                
+                <div id="scan-alert"></div>
+                
+                <button id="btn-patch" class="btn-tech" style="display: none; border-color: var(--gold); color: var(--gold); margin-top: 15px;" onclick="applyPatch()">> Implementar: Ejército Propio (Ej. Guardia Nacional)</button>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: LA MORAL DEL PRÍNCIPE (Interactiva Slider) - DIRZEU -->
+        <div class="slide" data-speaker="Track 02: Dirzeu">
+            <h2><i class="fa-solid fa-masks-theater"></i> Ajuste Analógico: León vs. Zorra</h2>
+            <p>La moral de un gobernante no es estática. Debe calibrar su estrategia según la amenaza, abandonando la ética tradicional si la operatividad del Estado peligra.</p>
+            
+            <div class="card" style="text-align: center; margin-top: 20px;">
+                <h3 style="color: var(--gold); margin-bottom: 25px;">Calibrador de Comportamiento Ético</h3>
+                
+                <div style="display: flex; justify-content: space-between; font-family: 'Cinzel', serif; color: var(--cream); font-weight: bold;">
+                    <span><i class="fa-solid fa-eye-slash" style="color: var(--miku-teal);"></i> MODO ZORRA (Astucia)</span>
+                    <span>MODO LEÓN (Fuerza) <i class="fa-solid fa-paw" style="color: var(--crimson);"></i></span>
+                </div>
+                
+                <div class="range-container">
+                    <input type="range" id="beast-slider" min="0" max="100" value="50" oninput="updateBeastMode()">
+                </div>
+                
+                <div id="beast-output" style="background: rgba(0,0,0,0.5); padding: 20px; border-radius: 2px; min-height: 100px; font-size: 1.15rem; border-left: 3px solid var(--gold); text-align: left;">
+                    <strong style="color: var(--gold);">[ MODO HÍBRIDO ]</strong><br>El estado ideal del gobernante. Finge bondad y rectitud públicamente, pero tiene preparado el brazo armado por si el sistema social falla.
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: DILEMA (Interactiva Medidores) - DIRZEU -->
+        <div class="slide" data-speaker="Track 02: Dirzeu">
+            <h2><i class="fa-solid fa-scale-balanced"></i> Resolviendo la Ecuación del Poder</h2>
+            
+            <div class="grid-2">
+                <div>
+                    <p style="color: var(--gold); font-family: 'Cinzel', serif; font-weight: bold;">El Escenario Crítico:</p>
+                    <p>Fuerte crisis económica. Protestas sociales violentas alentadas por adversarios. Como administrador del Estado, debes restablecer el orden. ¿Qué ejecutas?</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                        <button class="btn-decision" onclick="resolverAmorTemor('amor')"><i class="fa-solid fa-handshake"></i> Opción A: Concesiones (Amor)</button>
+                        <button class="btn-decision" onclick="resolverAmorTemor('temor')"><i class="fa-solid fa-gavel"></i> Opción B: Castigo Ejemplar (Temor)</button>
+                    </div>
+                    <div id="dilema-veredicto" style="margin-top: 20px; font-style: italic; color: var(--cream); font-size: 1.1rem; min-height: 60px;"></div>
+                </div>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: var(--gold);">Monitores del Sistema</h3>
+                    <div class="meter-box">
+                        <span style="font-family: 'Fira Code', monospace; display: block; margin-bottom: 5px; font-size: 0.9em;">Autoridad del Estado (Control)</span>
+                        <div class="meter-bg"><div id="meter-auth" class="meter-fill" style="background-color: var(--gold); width: 50%;"></div></div>
+                    </div>
+                    <div class="meter-box" style="margin-top: 25px;">
+                        <span style="font-family: 'Fira Code', monospace; display: block; margin-bottom: 5px; font-size: 0.9em;">Afecto Público (Popularidad)</span>
+                        <div class="meter-bg"><div id="meter-pop" class="meter-fill" style="background-color: var(--miku-teal); width: 50%;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: PROPUESTA (Interactiva Terminal) - WILHELM -->
+        <div class="slide" data-speaker="Track 01: Wilhelm">
+            <h2><i class="fa-solid fa-microchip"></i> El Parche Ético (Nuestra Propuesta)</h2>
+            <p>El maquiavelismo prospera en la sombra burocrática. Proponemos utilizar la tecnología como garante ético inquebrantable, quitándole al político la decisión de ser honesto.</p>
+            
+            <div style="text-align: center; margin-top: 10px;">
+                <button class="btn-tech" id="btn-deploy" onclick="deploySmartContract()">> Iniciar_Protocolo_Transparencia()</button>
+            </div>
+            
+            <div class="terminal" id="terminal-box">
+                sistema@estado-mex:~$ Esperando orden de ejecución para iniciar protocolo de auditoría...
+            </div>
+        </div>
+
+        <!-- SLIDE 8: DINÁMICA FINAL (Loader) -->
+        <div class="slide" data-speaker="Master Track: Todos">
+            <h2><i class="fa-solid fa-users-gear"></i> Simulador de Decisiones (Dinámica)</h2>
+            
+            <div class="simulador-container">
+                <h3 style="color: var(--gold); margin-bottom: 15px;">El Proyecto de Infraestructura Crítica</h3>
+                <p style="font-size: 1.1rem;">Construyen la red principal de datos de una ciudad. Un subcontratista desvió millones. La población exige la obra terminada para mañana o habrá caos total.</p>
+                
+                <div style="display: flex; gap: 15px; margin-top: 25px; justify-content: center;">
+                    <button class="btn-sim" onclick="analizarSimulador('etica')"><strong>[A] Transparencia (Ética)</strong><br>Detener obra, auditar y arrestar al culpable. (Retraso masivo de la obra).</button>
+                    <button class="btn-sim" onclick="analizarSimulador('maquiavelo')"><strong>[B] Pragmatismo (Maquiavelo)</strong><br>Inyectar fondos en secreto y terminar a tiempo. (Encubrimiento por la paz social).</button>
+                </div>
+
+                <div class="loader" id="sim-loader" style="margin-top: 30px;"></div>
+                <div id="resultado-simulador" style="display: none; background: rgba(0,0,0,0.6); padding: 20px; border-radius: 2px; margin-top: 20px; border-left: 3px solid var(--gold); text-align: left;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Variables Globales
+        let currentSlide = 0;
+        let decryptInterval = null; 
+        let terminalInterval = null; 
+        
+        const slides = document.querySelectorAll('.slide');
+        const speakerNameSpan = document.getElementById('speaker-name');
+        const slideCounter = document.getElementById('slide-counter');
+
+        // Función de Pantalla Completa
+        function toggleFullScreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+
+            const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+            if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                requestFullScreen.call(docEl).catch(err => {
+                    alert(`Error intentando entrar a pantalla completa: ${err.message}`);
+                });
+            } else {
+                cancelFullScreen.call(doc);
+            }
+        }
+
+        // Función de arranque
+        function startPresentation() {
+            document.getElementById('boot-screen').style.display = 'none';
+            updateSlide();
+        }
+
+        // Actualizar vistas
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    speakerNameSpan.textContent = slide.getAttribute('data-speaker');
+                }
+            });
+            const cf = `00:0${currentSlide + 1}`;
+            const tf = `00:0${slides.length}`;
+            slideCounter.textContent = `${cf} / ${tf}`;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateSlide(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateSlide(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Slide 2: Decryptor
+        function decryptText(finalText) {
+            const box = document.getElementById('decrypt-box');
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*<>";
+            let iterations = 0;
+            
+            if(decryptInterval) clearInterval(decryptInterval);
+            
+            decryptInterval = setInterval(() => {
+                box.innerText = finalText.split('').map((char, index) => {
+                    if(index < iterations) return finalText[index];
+                    return chars[Math.floor(Math.random() * chars.length)];
+                }).join('');
+                
+                if(iterations >= finalText.length) clearInterval(decryptInterval);
+                iterations += 1.5; 
+            }, 30);
+        }
+
+        // Slide 3: Toggle
+        function toggleRegime() {
+            const statusBox = document.getElementById('regime-status');
+            const isChecked = document.getElementById('regimeToggle').checked;
+            
+            if(isChecked) {
+                statusBox.innerHTML = '<p style="color: var(--miku-teal); font-size: 1.1rem;"><i class="fa-solid fa-circle-check"></i> <strong>Transición Exitosa:</strong> Estructura anterior desmantelada. La población depende exclusivamente del nuevo gobierno. Supervivencia garantizada.</p>';
+            } else {
+                statusBox.innerHTML = '<p style="color: var(--crimson); font-size: 1.1rem;"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Advertencia:</strong> Manteniendo dependencias del gobierno anterior. Riesgo altísimo de sublevación.</p>';
+            }
+        }
+
+        // Slide 4: Scanner
+        function runSecurityScan() {
+            const bar = document.getElementById('scan-bar');
+            const alert = document.getElementById('scan-alert');
+            const patchBtn = document.getElementById('btn-patch');
+            const scanBtn = document.getElementById('btn-scan');
+            
+            scanBtn.disabled = true; 
+            bar.style.width = '0%';
+            bar.style.backgroundColor = 'var(--miku-teal)';
+            alert.style.display = 'none';
+            patchBtn.style.display = 'none';
+            
+            setTimeout(() => { bar.style.width = '45%'; }, 500);
+            setTimeout(() => { 
+                bar.style.width = '70%'; 
+                bar.style.backgroundColor = 'var(--crimson)';
+                alert.style.display = 'block';
+                alert.style.color = 'var(--crimson)';
+                alert.innerHTML = '<i class="fa-solid fa-virus"></i> AMENAZA CRÍTICA: Tropas mercenarias detectadas. Soberanía comprometida.';
+                patchBtn.style.display = 'inline-block';
+                scanBtn.disabled = false;
+            }, 1800);
+        }
+
+        function applyPatch() {
+            const bar = document.getElementById('scan-bar');
+            const alert = document.getElementById('scan-alert');
+            bar.style.width = '100%';
+            bar.style.backgroundColor = 'var(--gold)';
+            alert.style.color = 'var(--gold)';
+            alert.innerHTML = '<i class="fa-solid fa-shield-check"></i> SISTEMA BLINDADO: Monopolio de la fuerza con ejército nacional asegurado.';
+        }
+
+        // Slide 5: Slider
+        function updateBeastMode() {
+            const val = document.getElementById('beast-slider').value;
+            const output = document.getElementById('beast-output');
+            
+            if(val < 35) {
+                output.style.borderLeftColor = 'var(--miku-teal)';
+                output.innerHTML = '<strong style="color: var(--miku-teal);">[ MODO ZORRA ]</strong><br>Ejecutando engaño y astucia. Se negocian pactos y se manipula la opinión pública (Imagen) para salir de la crisis sin usar la fuerza.';
+            } else if (val > 65) {
+                output.style.borderLeftColor = 'var(--crimson)';
+                output.innerHTML = '<strong style="color: var(--crimson);">[ MODO LEÓN ]</strong><br>Ejecutando fuerza bruta. Se despliegan fuerzas del Estado para disuadir amenazas. Se impone el orden mediante la intimidación pura.';
+            } else {
+                output.style.borderLeftColor = 'var(--gold)';
+                output.innerHTML = '<strong style="color: var(--gold);">[ MODO HÍBRIDO ]</strong><br>El estado ideal del gobernante. Finge bondad y rectitud públicamente, pero tiene preparado el brazo armado por si el sistema falla.';
+            }
+        }
+
+        // Slide 6: Medidores
+        function resolverAmorTemor(opcion) {
+            const mAuth = document.getElementById('meter-auth');
+            const mPop = document.getElementById('meter-pop');
+            const res = document.getElementById('dilema-veredicto');
+            
+            if(opcion === 'amor') {
+                mAuth.style.width = '10%'; mAuth.style.backgroundColor = 'var(--crimson)';
+                mPop.style.width = '95%'; mPop.style.backgroundColor = 'var(--miku-teal)';
+                res.innerHTML = '<span style="color: var(--crimson);"><i class="fa-solid fa-circle-xmark"></i> [ ERROR ] "El amor se rompe por conveniencia". Al ceder ante la presión, mostraste debilidad. Eres amado momentáneamente, pero el sistema colapsará.</span>';
+            } else {
+                mAuth.style.width = '100%'; mAuth.style.backgroundColor = 'var(--gold)';
+                mPop.style.width = '20%'; mPop.style.backgroundColor = 'var(--crimson)';
+                res.innerHTML = '<span style="color: var(--gold);"><i class="fa-solid fa-circle-check"></i> [ OK ] "El temor se mantiene por el miedo al castigo". Restauraste la operatividad del Estado a costa de tu popularidad. El sistema sobrevive.</span>';
+            }
+        }
+
+        // Slide 7: Terminal
+        function deploySmartContract() {
+            const term = document.getElementById('terminal-box');
+            const btn = document.getElementById('btn-deploy');
+            
+            if(terminalInterval) clearInterval(terminalInterval);
+            
+            btn.disabled = true; 
+            term.innerHTML = 'sistema@estado-mex:~$ iniciar_auditoria_blockchain<br><br>';
+            
+            const lines = [
+                "> Inicializando red Blockchain gubernamental...",
+                "> Encriptando licitaciones de Obras Públicas...",
+                "> Deshabilitando permisos de modificación manual...",
+                "> VERIFICACIÓN: El presupuesto ahora es 100% auditable y público.",
+                "<br><span style='color: #fff; font-weight: bold;'>[ ÉXITO ] Ética aplicada forzosamente por arquitectura técnica. El gobernante ya no puede actuar en las sombras.</span>"
+            ];
+            
+            let i = 0;
+            terminalInterval = setInterval(() => {
+                term.innerHTML += lines[i] + '<br>';
+                i++;
+                if(i >= lines.length) {
+                    clearInterval(terminalInterval);
+                    btn.disabled = false;
+                }
+            }, 800);
+        }
+
+        // Slide 8: Simulador
+        function analizarSimulador(opcion) {
+            const loader = document.getElementById('sim-loader');
+            const res = document.getElementById('resultado-simulador');
+            
+            res.style.display = 'none';
+            loader.style.display = 'block';
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                res.style.display = 'block';
+                
+                if(opcion === 'etica') {
+                    res.innerHTML = '<h3 style="color: var(--miku-teal); margin-bottom: 10px; font-family: \'Cinzel\', serif;">Veredicto: Idealismo (Falla Técnica)</h3><p style="font-size: 1.1rem;">Hiciste lo correcto moralmente. <strong>Maquiavelo advertiría:</strong> El pueblo sufrirá el desabasto, la furia escalará y te odiarán (Falla Crítica). Perdiste la operatividad del sistema por cuidar tu consciencia individual. Fracaso político.</p>';
+                } else {
+                    res.innerHTML = '<h3 style="color: var(--gold); margin-bottom: 10px; font-family: \'Cinzel\', serif;">Veredicto: Realismo (Decisión Maquiavélica)</h3><p style="font-size: 1.1rem;">Aplicaste "La Zorra". Priorizaste el bienestar público (que la red funcione) y manejaste el castigo y el despido en secreto. Aseguraste la estabilidad del Estado y la satisfacción de los usuarios. <strong>El fin justificó los medios.</strong></p>';
+                }
+            }, 2500); 
+        }
+
+    </script>
+</body>
+</html>
